@@ -14,19 +14,19 @@ import com.msvc.employee.domain.models.DocumentType;
 import com.msvc.employee.domain.models.Employee;
 import com.msvc.employee.domain.models.WorkSpace;
 import com.msvc.employee.domain.port.in.EmployeeUseCase;
+import com.msvc.employee.domain.port.in.UserUseCase;
 import com.msvc.employee.domain.port.out.EmployeeRepositoryPort;
-import com.msvc.employee.domain.port.out.UserAccessPort;
 
 @Service
 public class EmployeeService implements EmployeeUseCase {
 
     private final EmployeeRepositoryPort employeeRepositoryPort;
-    private final UserAccessPort userAccessPort;
+    private final UserUseCase userUseCase;
 
     public EmployeeService(EmployeeRepositoryPort employeeRepositoryPort,
-            UserAccessPort userAccessPort) {
+            UserUseCase userUseCase) {
         this.employeeRepositoryPort = employeeRepositoryPort;
-        this.userAccessPort = userAccessPort;
+        this.userUseCase = userUseCase;
     }
 
     @Override
@@ -41,7 +41,7 @@ public class EmployeeService implements EmployeeUseCase {
         Employee employeeSave = employeeRepositoryPort.save(employee);
 
         if (employeeSave.isSystemAccess()) {
-            userAccessPort.createForEmployee(employeeSave.getId());
+            userUseCase.createForEmployee(employeeSave.getId());
         }
 
         return employeeSave;
@@ -119,13 +119,13 @@ public class EmployeeService implements EmployeeUseCase {
         employee.setSystemAccess(access);
         employeeRepositoryPort.save(employee);
 
-        boolean userExists = userAccessPort.existsByEmployeeId(employee.getId());
+        boolean userExists = userUseCase.existsByEmployeeId(employee.getId());
 
         if (access != wasAccess) {
             if (access && !userExists) {
-                userAccessPort.createForEmployee(employee.getId());
+                userUseCase.createForEmployee(employee.getId());
             } else if (userExists) {
-                userAccessPort.updateActiveByEmployeeId(employee.getId(), access);
+                userUseCase.updateActiveByEmployeeId(employee.getId(), access);
             }
         }
     }

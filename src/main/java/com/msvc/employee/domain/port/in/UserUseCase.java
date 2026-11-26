@@ -15,6 +15,8 @@ public interface UserUseCase {
 
     User create(User user);
 
+    void createForEmployee(Long employeeId);
+
     void updateActice(Long id, boolean active);
 
     void updatePassword(Long id, String newPassword, String oldPassword);

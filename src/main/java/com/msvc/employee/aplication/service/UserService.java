@@ -59,6 +59,15 @@ public class UserService implements UserUseCase {
     }
 
     @Override
+    public void createForEmployee(Long employeeId) {
+        Employee employee = new Employee();
+        employee.setId(employeeId);
+        User user = new User();
+        user.setEmployeeId(employee);
+        create(user);
+    }
+
+    @Override
     public boolean existsByEmployeeId(Long employeeId) {
         return userRepositoryPort.existsByEmployeeId(employeeId);
     }
