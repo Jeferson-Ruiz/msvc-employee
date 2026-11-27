@@ -4,5 +4,6 @@ public enum WorkSpace {
 	EMPLOYEES,
 	HEALTH,
 	INVENTORY,
-	BILLING
+	BILLING,
+	ADMIN
 }
