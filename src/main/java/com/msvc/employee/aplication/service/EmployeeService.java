@@ -12,9 +12,11 @@ import com.msvc.employee.domain.exception.EntityNotFoundException;
 import com.msvc.employee.domain.models.AcademicLevel;
 import com.msvc.employee.domain.models.DocumentType;
 import com.msvc.employee.domain.models.Employee;
+import com.msvc.employee.domain.models.User;
 import com.msvc.employee.domain.models.WorkSpace;
 import com.msvc.employee.domain.port.in.EmployeeUseCase;
 import com.msvc.employee.domain.port.in.UserUseCase;
+import com.msvc.employee.domain.port.out.AuthUserNotifierPort;
 import com.msvc.employee.domain.port.out.EmployeeRepositoryPort;
 
 @Service
@@ -22,11 +24,14 @@ public class EmployeeService implements EmployeeUseCase {
 
     private final EmployeeRepositoryPort employeeRepositoryPort;
     private final UserUseCase userUseCase;
+    private final AuthUserNotifierPort authUserNotifierPort;
 
     public EmployeeService(EmployeeRepositoryPort employeeRepositoryPort,
-            UserUseCase userUseCase) {
+            UserUseCase userUseCase,
+            AuthUserNotifierPort authUserNotifierPort) {
         this.employeeRepositoryPort = employeeRepositoryPort;
         this.userUseCase = userUseCase;
+        this.authUserNotifierPort = authUserNotifierPort;
     }
 
     @Override
@@ -41,7 +46,8 @@ public class EmployeeService implements EmployeeUseCase {
         Employee employeeSave = employeeRepositoryPort.save(employee);
 
         if (employeeSave.isSystemAccess()) {
-            userUseCase.createForEmployee(employeeSave.getId());
+            User user = userUseCase.createForEmployee(employeeSave.getId());
+            authUserNotifierPort.authNotify(toAuthUserData(employeeSave, user));
         }
 
         return employeeSave;
@@ -97,18 +103,27 @@ public class EmployeeService implements EmployeeUseCase {
     }
 
     @Override
+    @Transactional
     public void updateEmail(Long id, Email email) {
         Employee employee = searchById(id);
         validateEmail(email);
         employee.setEmail(email);
         employeeRepositoryPort.save(employee);
+
+        userUseCase.findByEmployeeId(id)
+                .ifPresent(user -> authUserNotifierPort.updateEmail(id, email.value()));
     }
 
     @Override
+    @Transactional
     public void updateActive(Long id, boolean status) {
         Employee employee = searchById(id);
         employee.setActive(status);
         employeeRepositoryPort.save(employee);
+
+        boolean enabled = status && employee.isSystemAccess();
+        userUseCase.findByEmployeeId(id)
+                .ifPresent(user -> authUserNotifierPort.updateEnabled(id, enabled));
     }
 
     @Override
@@ -127,6 +142,8 @@ public class EmployeeService implements EmployeeUseCase {
             } else if (userExists) {
                 userUseCase.updateActiveByEmployeeId(employee.getId(), access);
             }
+            userUseCase.findByEmployeeId(employee.getId())
+                    .ifPresent(user -> authUserNotifierPort.authNotify(toAuthUserData(employee, user)));
         }
     }
 
@@ -138,22 +155,39 @@ public class EmployeeService implements EmployeeUseCase {
     }
 
     @Override
+    @Transactional
     public void updateWorkSpace(Long id, Set<WorkSpace> workSpaces) {
         Set<WorkSpace> resolved = resolveWorkSpaces(workSpaces);
         Employee employee = searchById(id);
         employee.setWorkSpaces(resolved);
         employeeRepositoryPort.save(employee);
+
+        userUseCase.findByEmployeeId(id)
+                .ifPresent(user -> authUserNotifierPort.updateAreas(id, resolved));
     }
 
     @Override
+    @Transactional
     public void deleteEmployee(Long id) {
         Employee employee = searchById(id);
         employee.setActive(false);
         employee.setSystemAccess(false);
         employeeRepositoryPort.save(employee);
+
+        userUseCase.findByEmployeeId(id)
+                .ifPresent(user -> authUserNotifierPort.updateEnabled(id, false));
     }
 
     // helpers
+    private AuthUserNotifierPort.AuthUserData toAuthUserData(Employee employee, User user) {
+        return new AuthUserNotifierPort.AuthUserData(
+                employee.getId(),
+                employee.getEmail().value(),
+                user.getPassword(),
+                employee.getWorkSpaces(),
+                employee.isActive() && employee.isSystemAccess());
+    }
+
     private Set<WorkSpace> resolveWorkSpaces(Set<WorkSpace> workSpaces) {
         if (workSpaces == null || workSpaces.isEmpty()) {
             return Set.of();
