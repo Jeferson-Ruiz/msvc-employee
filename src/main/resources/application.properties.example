@@ -8,3 +8,4 @@ spring.jpa.hibernate.ddl-auto=validate
 spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.format_sql=true
 spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+oauth.base-url=${OAUTH_BASE_URL:http://localhost:8081}
