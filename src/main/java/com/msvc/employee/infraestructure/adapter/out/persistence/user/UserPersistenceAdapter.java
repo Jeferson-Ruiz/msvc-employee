@@ -1,13 +1,14 @@
 package com.msvc.employee.infraestructure.adapter.out.persistence.user;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
+import com.msvc.employee.domain.models.Employee;
 import com.msvc.employee.domain.models.User;
 import com.msvc.employee.domain.port.out.UserRepositoryPort;
 import com.msvc.employee.infraestructure.adapter.out.persistence.employee.EmployeeJpaEntity;
-import com.msvc.employee.domain.models.Employee;
 
 @Repository
 public class UserPersistenceAdapter implements UserRepositoryPort {
@@ -24,8 +25,11 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
         entity.setId(user.getId());
         entity.setEmail(user.getEmail());
         entity.setPassword(user.getPassword());
-        entity.setActive(user.isActive());
+        entity.setSystemAccess(user.isSystemAccess());
         entity.setRegistrationDate(user.getRegistrationDate());
+        entity.setWorkSpaces(user.getWorkSpaces() == null
+                ? new LinkedHashSet<>()
+                : new LinkedHashSet<>(user.getWorkSpaces()));
 
         if (user.getEmployee() != null) {
             EmployeeJpaEntity employeeEntity = new EmployeeJpaEntity();
@@ -75,13 +79,16 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
         user.setId(entity.getId());
         user.setEmail(entity.getEmail());
         user.setPassword(entity.getPassword());
-        user.setActive(entity.isActive());
+        user.setSystemAccess(entity.isSystemAccess());
         user.setRegistrationDate(entity.getRegistrationDate());
+        user.setWorkSpaces(entity.getWorkSpaces() == null
+                ? new LinkedHashSet<>()
+                : new LinkedHashSet<>(entity.getWorkSpaces()));
 
         if (entity.getEmployee() != null) {
             Employee employee = new Employee();
             employee.setId(entity.getEmployee().getId());
-            user.setEmployeeId(employee);
+            user.setEmployee(employee);
         }
 
         return user;

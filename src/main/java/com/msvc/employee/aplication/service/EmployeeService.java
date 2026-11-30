@@ -32,7 +32,7 @@ public class EmployeeService implements EmployeeUseCase {
         this.employeeRepositoryPort = employeeRepositoryPort;
         this.userUseCase = userUseCase;
         this.authUserNotifierPort = authUserNotifierPort;
-    }
+    } 
 
     @Override
     @Transactional
@@ -109,6 +109,7 @@ public class EmployeeService implements EmployeeUseCase {
         validateEmail(email);
         employee.setEmail(email);
         employeeRepositoryPort.save(employee);
+        userUseCase.updateEmailByEmployeeId(id, email.value());
 
         userUseCase.findByEmployeeId(id)
                 .ifPresent(user -> authUserNotifierPort.updateEmail(id, email.value()));
@@ -140,7 +141,7 @@ public class EmployeeService implements EmployeeUseCase {
             if (access && !userExists) {
                 userUseCase.createForEmployee(employee.getId());
             } else if (userExists) {
-                userUseCase.updateActiveByEmployeeId(employee.getId(), access);
+                userUseCase.updateSystemAccessByEmployeeId(employee.getId(), access);
             }
             userUseCase.findByEmployeeId(employee.getId())
                     .ifPresent(user -> authUserNotifierPort.authNotify(toAuthUserData(employee, user)));
@@ -161,6 +162,7 @@ public class EmployeeService implements EmployeeUseCase {
         Employee employee = searchById(id);
         employee.setWorkSpaces(resolved);
         employeeRepositoryPort.save(employee);
+        userUseCase.updateWorkSpacesByEmployeeId(id, resolved);
 
         userUseCase.findByEmployeeId(id)
                 .ifPresent(user -> authUserNotifierPort.updateAreas(id, resolved));
@@ -173,6 +175,7 @@ public class EmployeeService implements EmployeeUseCase {
         employee.setActive(false);
         employee.setSystemAccess(false);
         employeeRepositoryPort.save(employee);
+        userUseCase.updateSystemAccessByEmployeeId(id, false);
 
         userUseCase.findByEmployeeId(id)
                 .ifPresent(user -> authUserNotifierPort.updateEnabled(id, false));

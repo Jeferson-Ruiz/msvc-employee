@@ -9,6 +9,6 @@ public class LoginMapperDto {
         return new LoginResponseDto(
                 user.getId(),
                 user.getEmail(),
-                user.isActive());
+                user.isSystemAccess());
     }
 }
