@@ -1,34 +1,37 @@
 package com.msvc.employee.domain.models;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 public class User {
     private Long id;
     private String email;
     private String password;
-    private boolean active;
-    private LocalDateTime registrationDate;
+    private boolean systemAccess;
+    private Set<WorkSpace> workSpaces = new LinkedHashSet<>();
     private Employee employee;
+    private LocalDate registrationDate;
 
-    public User(Long id, String email, String password, boolean active, LocalDateTime registrationDate,
+    public User() {
+    }
+
+    public User(Long id, String email, String password, boolean systemAccess, Set<WorkSpace> workSpaces,
             Employee employee) {
         this.id = id;
         this.email = email;
         this.password = password;
-        this.active = active;
-        this.registrationDate = registrationDate;
+        this.systemAccess = systemAccess;
+        this.workSpaces = workSpaces == null ? new LinkedHashSet<>() : workSpaces;
         this.employee = employee;
     }
 
-    public User(Long id, String email, String password, boolean active, LocalDateTime registrationDate) {
-        this.id = id;
-        this.email = email;
-        this.password = password;
-        this.active = active;
-        this.registrationDate = registrationDate;
+    public LocalDate getRegistrationDate() {
+        return registrationDate;
     }
 
-    public User() {
+    public void setRegistrationDate(LocalDate registrationDate) {
+        this.registrationDate = registrationDate;
     }
 
     public Long getId() {
@@ -55,27 +58,27 @@ public class User {
         this.password = password;
     }
 
-    public boolean isActive() {
-        return active;
+    public boolean isSystemAccess() {
+        return systemAccess;
     }
 
-    public void setActive(boolean active) {
-        this.active = active;
+    public void setSystemAccess(boolean systemAccess) {
+        this.systemAccess = systemAccess;
     }
 
-    public LocalDateTime getRegistrationDate() {
-        return registrationDate;
+    public Set<WorkSpace> getWorkSpaces() {
+        return workSpaces;
     }
 
-    public void setRegistrationDate(LocalDateTime registrationDate) {
-        this.registrationDate = registrationDate;
+    public void setWorkSpaces(Set<WorkSpace> workSpaces) {
+        this.workSpaces = workSpaces == null ? new LinkedHashSet<>() : workSpaces;
     }
 
     public Employee getEmployee() {
         return employee;
     }
 
-    public void setEmployeeId(Employee employee) {
+    public void setEmployee(Employee employee) {
         this.employee = employee;
     }
 
