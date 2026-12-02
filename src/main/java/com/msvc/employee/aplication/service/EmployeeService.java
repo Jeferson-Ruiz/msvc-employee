@@ -32,7 +32,7 @@ public class EmployeeService implements EmployeeUseCase {
         this.employeeRepositoryPort = employeeRepositoryPort;
         this.userUseCase = userUseCase;
         this.authUserNotifierPort = authUserNotifierPort;
-    } 
+    }
 
     @Override
     @Transactional
@@ -193,20 +193,20 @@ public class EmployeeService implements EmployeeUseCase {
 
     private Set<WorkSpace> resolveWorkSpaces(Set<WorkSpace> workSpaces) {
         if (workSpaces == null || workSpaces.isEmpty()) {
-            return Set.of();
+            return Set.of(WorkSpace.EMPLOYEES);
         }
         return workSpaces;
     }
 
     private void validateIdentificationNumber(String number) {
         if (employeeRepositoryPort.existsByDocumentNumber(number)) {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException(number + " ya registrado");
         }
     }
 
     private void validateEmail(Email email) {
         if (employeeRepositoryPort.existsByEmail(email.value())) {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException(email.value() + " ya registrado");
         }
     }
 

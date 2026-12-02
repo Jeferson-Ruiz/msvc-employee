@@ -25,22 +25,6 @@ public class Employee {
     }
 
     public Employee(Long id, NormalizedText name, NormalizedText lastName, DocumentType documentType,
-            DocumentNumber documentNumber,
-            Email email, AcademicLevel academicLevel, boolean active, boolean systemAccess,
-            LocalDate registrationDate) {
-        this.id = id;
-        this.name = name;
-        this.lastName = lastName;
-        this.documentType = documentType;
-        this.documentNumber = documentNumber;
-        this.email = email;
-        this.academicLevel = academicLevel;
-        this.active = active;
-        this.systemAccess = systemAccess;
-        this.registrationDate = registrationDate;
-    }
-
-    public Employee(Long id, NormalizedText name, NormalizedText lastName, DocumentType documentType,
             DocumentNumber documentNumber, Email email, boolean active, boolean systemAccess,
             LocalDate registrationDate, AcademicLevel academicLevel, Set<WorkSpace> workSpaces) {
         this.id = id;
