@@ -9,3 +9,9 @@ spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.format_sql=true
 spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
 oauth.base-url=${OAUTH_BASE_URL:http://localhost:8081}
+
+spring.security.oauth2.client.registration.healt-client.client-id=${OAUTH_CLIENT_ID:healt-client}
+spring.security.oauth2.client.registration.healt-client.client-secret=${OAUTH_CLIENT_SECRET:}
+spring.security.oauth2.client.registration.healt-client.redirect-uri={baseUrl}/login/oauth2/code/{registrationId}
+spring.security.oauth2.client.registration.healt-client.scope=openid,profile
+spring.security.oauth2.client.provider.healt-client.issuer-uri=${OAUTH_ISSUER_URI:http://localhost:8081}
