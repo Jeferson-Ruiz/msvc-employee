@@ -5,8 +5,12 @@ import com.msvc.employee.domain.port.out.AuthUserNotifierPort;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -16,10 +20,15 @@ import org.springframework.web.client.RestClient;
 public class AuthUserRestAdapter implements AuthUserNotifierPort {
 
     private static final Logger log = LoggerFactory.getLogger(AuthUserRestAdapter.class);
-    private final RestClient restClient;
+    private static final String SERVICE_CLIENT = "auth-user-service";
 
-    public AuthUserRestAdapter(RestClient oauthRestClient) {
+    private final RestClient restClient;
+    private final OAuth2AuthorizedClientManager authorizedClientManager;
+
+    public AuthUserRestAdapter(RestClient oauthRestClient,
+            OAuth2AuthorizedClientManager authorizedClientManager) {
         this.restClient = oauthRestClient;
+        this.authorizedClientManager = authorizedClientManager;
     }
 
     @Override
@@ -61,11 +70,22 @@ public class AuthUserRestAdapter implements AuthUserNotifierPort {
         send(employeeId, action, method, uri, contentType, body);
     }
 
-    private void send(Long employeeId, String action, HttpMethod method,
-            String uri, MediaType contentType, Object body) {
+    private void send(Long employeeId, String action, HttpMethod method, String uri, MediaType contentType, Object body) {
+
+        OAuth2AuthorizedClient authorized = authorizedClientManager.authorize(
+                OAuth2AuthorizeRequest.withClientRegistrationId(SERVICE_CLIENT)
+                        .principal(SERVICE_CLIENT)
+                        .build());
+        if (authorized == null) {
+            throw new IllegalStateException(
+                    "No se pudo obtener token para " + SERVICE_CLIENT);
+        }
+
         try {
             restClient.method(method)
                     .uri(uri, employeeId)
+                    .header(HttpHeaders.AUTHORIZATION,
+                            "Bearer " + authorized.getAccessToken().getTokenValue())
                     .contentType(contentType)
                     .body(body)
                     .retrieve()
